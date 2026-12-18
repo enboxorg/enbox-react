@@ -1,4 +1,4 @@
-import type { ContextView } from '@enbox/browser';
+import type { ObservableStore } from '@enbox/browser';
 
 import { createApplication, defineStore } from '@enbox/browser';
 import { Activity, useEffect } from 'react';
@@ -8,6 +8,17 @@ import { describe, expect, it, vi } from 'vitest';
 import { EnboxBindingChangedError } from '../src/internal/errors.js';
 import { EnboxProvider, useEnboxConnection, useFeature, useStore } from '../src/index.js';
 import { applicationFor, connected, controlledClient, ControlledView, deferred } from './helpers.js';
+
+type ExternalCatalogState<T> = Readonly<
+  | { status: 'loading'; contexts: readonly T[]; error?: never }
+  | { status: 'ready'; contexts: readonly T[]; error?: never }
+  | { status: 'error'; contexts: readonly T[]; error: Error }
+>;
+
+interface ExternalCatalogView<T> extends ObservableStore<ExternalCatalogState<T>> {
+  ready(options?: Readonly<{ signal?: AbortSignal }>): Promise<Extract<ExternalCatalogState<T>, { status: 'ready' }>>;
+  close(): Promise<void>;
+}
 
 describe('React Activity', () => {
   it('gives resumed child Effects a fresh borrowed workflow even when children are unchanged', async () => {
@@ -80,13 +91,12 @@ describe('React Activity', () => {
       const state = Object.freeze({
         status: 'ready' as const,
         contexts: Object.freeze(['visible']),
-        savedFollows: Object.freeze([]),
       });
       const close = vi.fn(async () => {});
       closes.push(close);
       return {
         getSnapshot: () => state, subscribe: () => () => {}, ready: async () => state, close,
-      } satisfies ContextView<string>;
+      } satisfies ExternalCatalogView<string>;
     });
     const feature = defineStore({ modules: {}, create: ({ observe }) => ({ items: observe(open) }) });
     const { client } = controlledClient(connected());
