@@ -10,8 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@enbox/browser": "0.3.89",
-    "@enbox/react": "0.0.13",
+    "@enbox/browser": "0.3.98",
+    "@enbox/react": "0.0.14",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
@@ -21,7 +21,7 @@
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "5.2.0",
     "typescript": "5.9.3",
-    "vite": "6.4.5"
+    "vite": "6.4.6"
   },
   "engines": {
     "node": ">=22.12.0"
