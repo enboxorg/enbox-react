@@ -18,6 +18,11 @@ Select a task to edit its title or delete it. Completed tasks can be reopened.
 Switching projects selects that project’s own tasks. Saved values come from native
 live record views and are restored when this profile returns.
 
+By default, connections use the free dev wallet (`https://dev-wallet.enbox.id`),
+which stores ephemeral data on `https://dev.dwn.enbox.id` and may be wiped. Pass
+`walletUrl` or `wallets` in `src/app/application.ts` before deploying with your
+own wallet or DWN.
+
 ```sh
 npm run typecheck
 npm run build

@@ -169,7 +169,7 @@ async function verifyDevServerOnboarding(browser, appDir) {
     const projectName = `Smoke Project ${Date.now()}`;
     const taskTitle = 'Smoke persisted task';
 
-    // 1. First connection: dev wallet pinned in browser mode, no invite prompt.
+    // 1. First connection: dev wallet selected in browser mode with custom-wallet option available.
     const page = await context.newPage();
     await page.goto(primaryUrl);
     const connectButton = page.getByRole('button', { name: 'Connect wallet' });
@@ -179,7 +179,7 @@ async function verifyDevServerOnboarding(browser, appDir) {
     const openWalletButton = page.getByRole('button', { name: 'Open wallet window', exact: true });
     await expect(openWalletButton).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText(/Scan with your phone['’]s camera/)).toHaveCount(0);
-    await expect(page.getByRole('radiogroup', { name: 'Wallet' })).toHaveCount(0);
+    await assertDefaultDevWalletPicker(page);
 
     const [popup] = await Promise.all([
       page.waitForEvent('popup', { timeout: 15_000 }),
@@ -272,6 +272,15 @@ async function withDomGlobals(dom, run) {
   }
 }
 
+async function assertDefaultDevWalletPicker(page) {
+  const picker = page.getByRole('radiogroup', { name: 'Wallet' });
+  const wallets = picker.getByRole('radio');
+  await expect(wallets).toHaveCount(1, { timeout: 15_000 });
+  await expect(wallets.nth(0).locator('.row-tile-name')).toHaveText('Enbox Dev');
+  await expect(wallets.nth(0)).toHaveAttribute('aria-checked', 'true');
+  await expect(picker.getByRole('button', { name: /More/ })).toBeVisible();
+}
+
 export async function verifyNonLoopbackDefaults(appDir) {
   const browserSdk = await loadAppEsmModule(appDir, '@enbox/browser');
   assert.deepEqual(
@@ -301,6 +310,8 @@ export async function verifyNonLoopbackDefaults(appDir) {
           }));
           assert.deepEqual(radios, [{ name: 'Enbox Dev', checked: 'true' }],
             `Origin ${origin} must default to dev-wallet.enbox.id.`);
+          assert.ok(host.shadowRoot.querySelector('.more-tile'),
+            `Origin ${origin} must keep the "More" custom-wallet option available.`);
         } finally {
           dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape' }));
           await pending;
@@ -335,11 +346,15 @@ async function verifyProductionPreviewAndNonLoopbackDefaults(browser, appDir) {
     await connectButton.click();
     await expect(page.getByText(/Scan with your phone['’]s camera/)).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole('button', { name: 'Open wallet window', exact: true })).toHaveCount(0);
-    await expect(page.getByRole('radiogroup', { name: 'Wallet' })).toHaveCount(0);
+    await assertDefaultDevWalletPicker(page);
 
     const qrLink = page.getByRole('link', { name: 'Open Enbox Dev on this device' });
     await expect(qrLink).toBeVisible({ timeout: 20_000 });
     await expect(qrLink).toHaveAttribute('href', /^https:\/\/dev-wallet\.enbox\.id\//);
+
+    // Confirm the "More" disclosure lets users enter a custom wallet URL.
+    await page.getByRole('radiogroup', { name: 'Wallet' }).getByRole('button', { name: /More/ }).click();
+    await expect(page.getByPlaceholder('https://your-wallet.example')).toBeVisible();
     console.log('Production loopback preview smoke passed.');
   } catch (error) {
     if (context) await captureFailureScreenshots(context, 'preview');

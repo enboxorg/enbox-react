@@ -127,7 +127,7 @@ test('generates the bundled template with display and npm names kept in JSON', (
   assert.equal(fs.readFileSync(join(destination, '.gitignore'), 'utf8'), fs.readFileSync(join(template, '_gitignore'), 'utf8'));
   assert.equal(fs.readFileSync(join(destination, 'src/main.tsx'), 'utf8'), fs.readFileSync(join(template, 'src/main.tsx'), 'utf8'));
   const appConfig = fs.readFileSync(join(destination, 'src/app/application.ts'), 'utf8');
-  assert.match(appConfig, /walletUrl:\s*'https:\/\/dev-wallet\.enbox\.id',/);
+  assert.doesNotMatch(appConfig, /\bwalletUrl\s*:/);
   assert.match(appConfig, /\.\.\.\(import\.meta\.env\.DEV \? \{ preferredMethod: 'browser' as const \} : \{\}\)/);
   assert.equal(fs.readFileSync(join(template, 'package.json'), 'utf8'), originalPackage);
   assert.match(result.stdout, /npm install\n  npm run dev/);
