@@ -152,17 +152,21 @@ async function captureFailureScreenshots(context, label) {
 async function verifyDevServerOnboarding(browser, appDir) {
   const primaryUrl = `http://127.0.0.1:${DEV_PRIMARY_PORT}/`;
   const freshUrl = `http://127.0.0.1:${DEV_FRESH_PORT}/`;
-  const primaryServer = await startServer(
-    'bun', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', String(DEV_PRIMARY_PORT), '--strictPort'],
-    appDir, primaryUrl,
-  );
-  const freshServer = await startServer(
-    'bun', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', String(DEV_FRESH_PORT), '--strictPort'],
-    appDir, freshUrl,
-  );
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  let primaryServer;
+  let freshServer;
+  let context;
 
   try {
+    primaryServer = await startServer(
+      'bun', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', String(DEV_PRIMARY_PORT), '--strictPort'],
+      appDir, primaryUrl,
+    );
+    freshServer = await startServer(
+      'bun', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', String(DEV_FRESH_PORT), '--strictPort'],
+      appDir, freshUrl,
+    );
+    context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+
     const projectName = `Smoke Project ${Date.now()}`;
     const taskTitle = 'Smoke persisted task';
 
@@ -225,11 +229,11 @@ async function verifyDevServerOnboarding(browser, appDir) {
     await expect(freshPage.getByRole('button', { name: `Open task ${taskTitle}`, exact: true })).toBeVisible({ timeout: 30_000 });
     console.log('Dev server onboarding smoke passed.');
   } catch (error) {
-    await captureFailureScreenshots(context, 'dev');
+    if (context) await captureFailureScreenshots(context, 'dev');
     throw error;
   } finally {
-    await context.close();
-    await Promise.all([primaryServer.stop(), freshServer.stop()]);
+    await context?.close();
+    await Promise.all([primaryServer?.stop(), freshServer?.stop()]);
   }
 }
 
@@ -283,18 +287,25 @@ export async function verifyNonLoopbackDefaults(appDir) {
     const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: origin });
     try {
       await withDomGlobals(dom, async () => {
-        const handler = browserSdk.BrowserConnectHandler({ appName: 'Smoke', rememberChoice: false });
+        const handler = browserSdk.BrowserConnectHandler({
+          appName: 'Smoke',
+          preferredMethod: 'browser',
+          rememberChoice: false,
+        });
         const pending = handler.requestAccess({ permissionRequests: [] }).catch(() => undefined);
-        const host = dom.window.document.getElementById('enbox-connect-modal');
-        assert.ok(host?.shadowRoot, `Expected connect modal shadow root for ${origin}.`);
-        const radios = [...host.shadowRoot.querySelectorAll('[role="radio"]')].map((el) => ({
-          name: el.querySelector('.row-tile-name')?.textContent?.trim(),
-          checked: el.getAttribute('aria-checked'),
-        }));
-        assert.deepEqual(radios, [{ name: 'Enbox', checked: 'true' }],
-          `Non-dev origin ${origin} must show production-only DEFAULT_WALLETS.`);
-        dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape' }));
-        await pending;
+        try {
+          const host = dom.window.document.getElementById('enbox-connect-modal');
+          assert.ok(host?.shadowRoot, `Expected connect modal shadow root for ${origin}.`);
+          const radios = [...host.shadowRoot.querySelectorAll('[role="radio"]')].map((el) => ({
+            name: el.querySelector('.row-tile-name')?.textContent?.trim(),
+            checked: el.getAttribute('aria-checked'),
+          }));
+          assert.deepEqual(radios, [{ name: 'Enbox', checked: 'true' }],
+            `Non-dev origin ${origin} must show production-only DEFAULT_WALLETS.`);
+        } finally {
+          dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape' }));
+          await pending;
+        }
       });
     } finally {
       dom.window.close();
@@ -306,13 +317,16 @@ export async function verifyNonLoopbackDefaults(appDir) {
 async function verifyProductionPreviewAndNonLoopbackDefaults(browser, appDir) {
   execFileSync('bun', ['run', 'build'], { cwd: appDir, stdio: 'inherit' });
   const previewUrl = `http://127.0.0.1:${PROD_PREVIEW_PORT}/`;
-  const previewServer = await startServer(
-    'bun', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', String(PROD_PREVIEW_PORT), '--strictPort'],
-    appDir, previewUrl,
-  );
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  let previewServer;
+  let context;
 
   try {
+    previewServer = await startServer(
+      'bun', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', String(PROD_PREVIEW_PORT), '--strictPort'],
+      appDir, previewUrl,
+    );
+    context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+
     const page = await context.newPage();
     await page.goto(previewUrl);
     const connectButton = page.getByRole('button', { name: 'Connect wallet' });
@@ -332,11 +346,11 @@ async function verifyProductionPreviewAndNonLoopbackDefaults(browser, appDir) {
     await expect(page.getByRole('link', { name: 'Open Enbox Dev on this device' })).toBeVisible({ timeout: 20_000 });
     console.log('Production loopback preview smoke passed.');
   } catch (error) {
-    await captureFailureScreenshots(context, 'preview');
+    if (context) await captureFailureScreenshots(context, 'preview');
     throw error;
   } finally {
-    await context.close();
-    await previewServer.stop();
+    await context?.close();
+    await previewServer?.stop();
   }
 
   await verifyNonLoopbackDefaults(appDir);
