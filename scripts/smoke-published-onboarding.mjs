@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
 import { JSDOM } from 'jsdom';
 
@@ -16,13 +15,14 @@ const DEV_PRIMARY_PORT = 4175;
 const DEV_FRESH_PORT = 4176;
 const PROD_PREVIEW_PORT = 4177;
 
-const targetArg = process.argv[2];
-if (!targetArg) {
-  console.error('Usage: node scripts/smoke-published-onboarding.mjs <scaffolded-app-dir>');
-  process.exit(1);
+export async function loadAppEsmModule(directory, specifier) {
+  const entryUrl = execFileSync(
+    process.execPath,
+    ['--input-type=module', '-e', 'process.stdout.write(import.meta.resolve(process.argv[1]))', specifier],
+    { cwd: directory, encoding: 'utf8' },
+  ).trim();
+  return import(entryUrl);
 }
-const appDir = resolve(targetArg);
-assert.ok(existsSync(join(appDir, 'package.json')), `No package.json found in ${appDir}.`);
 
 async function startServer(command, args, cwd, url) {
   const logs = [];
@@ -149,7 +149,7 @@ async function captureFailureScreenshots(context, label) {
   }
 }
 
-async function verifyDevServerOnboarding(browser) {
+async function verifyDevServerOnboarding(browser, appDir) {
   const primaryUrl = `http://127.0.0.1:${DEV_PRIMARY_PORT}/`;
   const freshUrl = `http://127.0.0.1:${DEV_FRESH_PORT}/`;
   const primaryServer = await startServer(
@@ -269,7 +269,41 @@ async function withDomGlobals(dom, run) {
   }
 }
 
-async function verifyProductionPreviewAndNonLoopbackDefaults(browser) {
+export async function verifyNonLoopbackDefaults(appDir) {
+  const browserSdk = await loadAppEsmModule(appDir, '@enbox/browser');
+  assert.deepEqual(
+    browserSdk.DEFAULT_WALLETS.map((wallet) => ({ name: wallet.name, url: wallet.url })),
+    [{ name: 'Enbox', url: PROD_WALLET_URL }],
+    'DEFAULT_WALLETS must contain only production wallet.enbox.id.',
+  );
+  assert.equal(browserSdk.DEV_WALLET?.url, DEV_WALLET_URL,
+    `DEV_WALLET must point to ${DEV_WALLET_URL}.`);
+
+  for (const origin of ['https://app.example.com/', 'capacitor://localhost/', 'http://localhost/']) {
+    const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: origin });
+    try {
+      await withDomGlobals(dom, async () => {
+        const handler = browserSdk.BrowserConnectHandler({ appName: 'Smoke', rememberChoice: false });
+        const pending = handler.requestAccess({ permissionRequests: [] }).catch(() => undefined);
+        const host = dom.window.document.getElementById('enbox-connect-modal');
+        assert.ok(host?.shadowRoot, `Expected connect modal shadow root for ${origin}.`);
+        const radios = [...host.shadowRoot.querySelectorAll('[role="radio"]')].map((el) => ({
+          name: el.querySelector('.row-tile-name')?.textContent?.trim(),
+          checked: el.getAttribute('aria-checked'),
+        }));
+        assert.deepEqual(radios, [{ name: 'Enbox', checked: 'true' }],
+          `Non-dev origin ${origin} must show production-only DEFAULT_WALLETS.`);
+        dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape' }));
+        await pending;
+      });
+    } finally {
+      dom.window.close();
+    }
+  }
+  console.log('Non-loopback DEFAULT_WALLETS check passed.');
+}
+
+async function verifyProductionPreviewAndNonLoopbackDefaults(browser, appDir) {
   execFileSync('bun', ['run', 'build'], { cwd: appDir, stdio: 'inherit' });
   const previewUrl = `http://127.0.0.1:${PROD_PREVIEW_PORT}/`;
   const previewServer = await startServer(
@@ -305,49 +339,31 @@ async function verifyProductionPreviewAndNonLoopbackDefaults(browser) {
     await previewServer.stop();
   }
 
-  // Non-loopback origin check against the installed @enbox/browser package.
-  const requireFromApp = createRequire(join(appDir, 'package.json'));
-  const browserSdk = await import(pathToFileURL(requireFromApp.resolve('@enbox/browser')).href);
-  assert.deepEqual(
-    browserSdk.DEFAULT_WALLETS.map((wallet) => ({ name: wallet.name, url: wallet.url })),
-    [{ name: 'Enbox', url: PROD_WALLET_URL }],
-    'DEFAULT_WALLETS must contain only production wallet.enbox.id.',
-  );
-  assert.equal(browserSdk.DEV_WALLET?.url, DEV_WALLET_URL,
-    `DEV_WALLET must point to ${DEV_WALLET_URL}.`);
-
-  for (const origin of ['https://app.example.com/', 'capacitor://localhost/', 'http://localhost/']) {
-    const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: origin });
-    try {
-      await withDomGlobals(dom, async () => {
-        const handler = browserSdk.BrowserConnectHandler({ appName: 'Smoke', rememberChoice: false });
-        const pending = handler.requestAccess({ permissionRequests: [] }).catch(() => undefined);
-        const host = dom.window.document.getElementById('enbox-connect-modal');
-        assert.ok(host?.shadowRoot, `Expected connect modal shadow root for ${origin}.`);
-        const radios = [...host.shadowRoot.querySelectorAll('[role="radio"]')].map((el) => ({
-          name: el.querySelector('.row-tile-name')?.textContent?.trim(),
-          checked: el.getAttribute('aria-checked'),
-        }));
-        assert.deepEqual(radios, [{ name: 'Enbox', checked: 'true' }],
-          `Non-dev origin ${origin} must show production-only DEFAULT_WALLETS.`);
-        dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape' }));
-        await pending;
-      });
-    } finally {
-      dom.window.close();
-    }
-  }
-  console.log('Non-loopback DEFAULT_WALLETS check passed.');
+  await verifyNonLoopbackDefaults(appDir);
 }
 
-const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
-const browser = await chromium.launch({
-  headless: true,
-  ...(executablePath ? { executablePath } : {}),
-});
-try {
-  await verifyDevServerOnboarding(browser);
-  await verifyProductionPreviewAndNonLoopbackDefaults(browser);
-} finally {
-  await browser.close();
+async function main() {
+  const targetArg = process.argv[2];
+  if (!targetArg) {
+    console.error('Usage: node scripts/smoke-published-onboarding.mjs <scaffolded-app-dir>');
+    process.exit(1);
+  }
+  const appDir = resolve(targetArg);
+  assert.ok(existsSync(join(appDir, 'package.json')), `No package.json found in ${appDir}.`);
+
+  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+  const browser = await chromium.launch({
+    headless: true,
+    ...(executablePath ? { executablePath } : {}),
+  });
+  try {
+    await verifyDevServerOnboarding(browser, appDir);
+    await verifyProductionPreviewAndNonLoopbackDefaults(browser, appDir);
+  } finally {
+    await browser.close();
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await main();
 }
