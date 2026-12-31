@@ -43,9 +43,9 @@ jobs:
           # Verify zero ERESOLVE errors on React 19.3.1+.
           npm install --no-audit --no-fund 'react@^19.3.1' 'react-dom@^19.3.1'
           node -e "const v = JSON.parse(require('node:fs').readFileSync('node_modules/react/package.json', 'utf8')).version; console.log('npm smoke React:', v); const [maj, min, pat] = v.split('.').map(Number); if (maj !== 19 || min < 3 || (min === 3 && pat < 1)) process.exit(1);"
-      - name: Scaffold and install via bun create @enbox/dapp
+      - name: Scaffold and install via bun create @enbox/dapp@latest
         run: |
-          bun create @enbox/dapp "$SMOKE_ROOT/smoke-bun" < /dev/null
+          bun create @enbox/dapp@latest "$SMOKE_ROOT/smoke-bun" < /dev/null
           cd "$SMOKE_ROOT/smoke-bun"
           bun install
           bun run build

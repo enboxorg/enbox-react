@@ -3,17 +3,15 @@ import { createApplication, type BrowserApplicationOptions } from '@enbox/browse
 import app from '../app.json' with { type: 'json' };
 import { TaskBoardStore } from '../features/tasks/store.js';
 
+// Uses the free dev wallet by default (no invite required; data may be wiped).
+// Override `walletUrl` or `wallets` to target a custom or self-hosted wallet.
 export const applicationOptions = {
   stores: { tasks: TaskBoardStore },
   wallet: {
     appName: app.name,
     applicationId: app.id,
-    ...(import.meta.env.DEV
-      ? {
-          walletUrl: 'https://dev-wallet.enbox.id',
-          preferredMethod: 'browser' as const,
-        }
-      : {}),
+    walletUrl: 'https://dev-wallet.enbox.id',
+    ...(import.meta.env.DEV ? { preferredMethod: 'browser' as const } : {}),
   },
 } satisfies BrowserApplicationOptions;
 

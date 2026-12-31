@@ -10,6 +10,8 @@ stores, and components. Generate an app with:
 
 ```sh
 npm create @enbox/dapp@latest
+# or
+bun create @enbox/dapp@latest
 ```
 
 ## Application and feature stores
