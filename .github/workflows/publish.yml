@@ -1,4 +1,4 @@
-name: Publish preview
+name: Publish react
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: publish-preview
+  group: publish-react
   cancel-in-progress: false
 
 jobs:
@@ -36,4 +36,4 @@ jobs:
       - name: Publish the tested archive
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish .artifacts/enbox-react.tgz --access public --tag next --provenance
+        run: npm publish .artifacts/enbox-react.tgz --access public --tag latest --provenance
