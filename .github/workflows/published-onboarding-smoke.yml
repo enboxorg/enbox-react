@@ -1,0 +1,71 @@
+name: Published onboarding smoke
+
+on:
+  schedule:
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: published-onboarding-smoke
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+      - name: Install Playwright runner
+        run: |
+          bun install --frozen-lockfile
+          bunx --no-install playwright install --with-deps --only-shell chromium
+      - name: Create isolated smoke workspace
+        run: |
+          smoke_root="$(mktemp -d /tmp/enbox-onboarding-smoke-XXXXXX)"
+          echo "SMOKE_ROOT=$smoke_root" >> "$GITHUB_ENV"
+      - name: Scaffold and install via npm create @enbox/dapp@latest
+        run: |
+          npm create --yes @enbox/dapp@latest "$SMOKE_ROOT/smoke-npm" < /dev/null
+          cd "$SMOKE_ROOT/smoke-npm"
+          npm install --no-audit --no-fund
+          npm run build
+          # Verify zero ERESOLVE errors on React 19.3.1+.
+          npm install --no-audit --no-fund 'react@^19.3.1' 'react-dom@^19.3.1'
+          node -e "const v = JSON.parse(require('node:fs').readFileSync('node_modules/react/package.json', 'utf8')).version; console.log('npm smoke React:', v); const [maj, min, pat] = v.split('.').map(Number); if (maj !== 19 || min < 3 || (min === 3 && pat < 1)) process.exit(1);"
+      - name: Scaffold and install via bun create @enbox/dapp
+        run: |
+          bun create @enbox/dapp "$SMOKE_ROOT/smoke-bun" < /dev/null
+          cd "$SMOKE_ROOT/smoke-bun"
+          bun install
+          bun run build
+      - name: Smoke-test manual Vite + @enbox/browser + @enbox/react installs
+        run: |
+          cd "$SMOKE_ROOT"
+          bun create vite smoke-manual-bun --template react-ts < /dev/null
+          (cd smoke-manual-bun && bun install && bun add @enbox/browser @enbox/react && bun run build)
+          npm create --yes vite@latest smoke-manual-npm -- --template react-ts < /dev/null
+          (cd smoke-manual-npm && npm install --no-audit --no-fund && npm install --no-audit --no-fund @enbox/browser @enbox/react && npm run build)
+      - name: Verify dev and production onboarding flows in Chromium
+        run: node scripts/smoke-published-onboarding.mjs "$SMOKE_ROOT/smoke-bun"
+      - name: Upload failure screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: published-onboarding-smoke
+          path: .artifacts/smoke-*.png
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Clean up isolated smoke workspace
+        if: always()
+        run: rm -rf "$SMOKE_ROOT"
