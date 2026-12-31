@@ -233,6 +233,42 @@ async function verifyDevServerOnboarding(browser) {
   }
 }
 
+function readOptionalStorage(win, key) {
+  try {
+    return win[key];
+  } catch {
+    // Opaque origins (such as capacitor://localhost) disallow Web Storage.
+    return undefined;
+  }
+}
+
+async function withDomGlobals(dom, run) {
+  const entries = [
+    ['window', dom.window],
+    ['document', dom.window.document],
+    ['HTMLElement', dom.window.HTMLElement],
+    ['localStorage', readOptionalStorage(dom.window, 'localStorage')],
+    ['sessionStorage', readOptionalStorage(dom.window, 'sessionStorage')],
+  ];
+  const previous = entries.map(([key]) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]);
+  try {
+    for (const [key, value] of entries) {
+      Object.defineProperty(globalThis, key, {
+        value,
+        configurable: true,
+        writable: true,
+        enumerable: true,
+      });
+    }
+    return await run();
+  } finally {
+    for (const [key, descriptor] of previous) {
+      if (descriptor === undefined) delete globalThis[key];
+      else Object.defineProperty(globalThis, key, descriptor);
+    }
+  }
+}
+
 async function verifyProductionPreviewAndNonLoopbackDefaults(browser) {
   execFileSync('bun', ['run', 'build'], { cwd: appDir, stdio: 'inherit' });
   const previewUrl = `http://127.0.0.1:${PROD_PREVIEW_PORT}/`;
@@ -280,41 +316,25 @@ async function verifyProductionPreviewAndNonLoopbackDefaults(browser) {
   assert.equal(browserSdk.DEV_WALLET?.url, DEV_WALLET_URL,
     `DEV_WALLET must point to ${DEV_WALLET_URL}.`);
 
-  const previousGlobals = {
-    window: globalThis.window,
-    document: globalThis.document,
-    HTMLElement: globalThis.HTMLElement,
-    localStorage: globalThis.localStorage,
-    sessionStorage: globalThis.sessionStorage,
-  };
   for (const origin of ['https://app.example.com/', 'capacitor://localhost/', 'http://localhost/']) {
     const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: origin });
     try {
-      Object.assign(globalThis, {
-        window: dom.window,
-        document: dom.window.document,
-        HTMLElement: dom.window.HTMLElement,
-        localStorage: dom.window.localStorage,
-        sessionStorage: dom.window.sessionStorage,
+      await withDomGlobals(dom, async () => {
+        const handler = browserSdk.BrowserConnectHandler({ appName: 'Smoke', rememberChoice: false });
+        const pending = handler.requestAccess({ permissionRequests: [] }).catch(() => undefined);
+        const host = dom.window.document.getElementById('enbox-connect-modal');
+        assert.ok(host?.shadowRoot, `Expected connect modal shadow root for ${origin}.`);
+        const radios = [...host.shadowRoot.querySelectorAll('[role="radio"]')].map((el) => ({
+          name: el.querySelector('.row-tile-name')?.textContent?.trim(),
+          checked: el.getAttribute('aria-checked'),
+        }));
+        assert.deepEqual(radios, [{ name: 'Enbox', checked: 'true' }],
+          `Non-dev origin ${origin} must show production-only DEFAULT_WALLETS.`);
+        dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape' }));
+        await pending;
       });
-      const handler = browserSdk.BrowserConnectHandler({ appName: 'Smoke', rememberChoice: false });
-      const pending = handler.requestAccess({ permissionRequests: [] }).catch(() => undefined);
-      const host = dom.window.document.getElementById('enbox-connect-modal');
-      assert.ok(host?.shadowRoot, `Expected connect modal shadow root for ${origin}.`);
-      const radios = [...host.shadowRoot.querySelectorAll('[role="radio"]')].map((el) => ({
-        name: el.querySelector('.row-tile-name')?.textContent?.trim(),
-        checked: el.getAttribute('aria-checked'),
-      }));
-      assert.deepEqual(radios, [{ name: 'Enbox', checked: 'true' }],
-        `Non-dev origin ${origin} must show production-only DEFAULT_WALLETS.`);
-      dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape' }));
-      await pending;
     } finally {
       dom.window.close();
-      for (const [key, value] of Object.entries(previousGlobals)) {
-        if (value === undefined) delete globalThis[key];
-        else globalThis[key] = value;
-      }
     }
   }
   console.log('Non-loopback DEFAULT_WALLETS check passed.');
