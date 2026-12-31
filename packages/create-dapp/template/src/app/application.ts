@@ -5,7 +5,16 @@ import { TaskBoardStore } from '../features/tasks/store.js';
 
 export const applicationOptions = {
   stores: { tasks: TaskBoardStore },
-  wallet: { appName: app.name, applicationId: app.id },
+  wallet: {
+    appName: app.name,
+    applicationId: app.id,
+    ...(import.meta.env.DEV
+      ? {
+          walletUrl: 'https://dev-wallet.enbox.id',
+          preferredMethod: 'browser' as const,
+        }
+      : {}),
+  },
 } satisfies BrowserApplicationOptions;
 
 let application: ReturnType<typeof createApplication> | undefined;
