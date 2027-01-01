@@ -3,6 +3,8 @@
 Create a minimal Enbox React app with a wallet connection, a profile card,
 and a removable private-data demo.
 
+Docs: [Quickstart](https://enbox.id/docs/quickstart) · [React package guide](https://enbox.id/docs/packages/react) · [enbox.id](https://enbox.id)
+
 Requires Node.js 22.12.0 or newer. Create an app with either command:
 
 ```sh
