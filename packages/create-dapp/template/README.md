@@ -36,7 +36,7 @@ later offline visits; `npm run preview` serves that built app locally. Deploy
 the generated `dist` directory on an HTTPS origin with service worker support.
 
 This starter explicitly activates worker updates immediately in `src/sw.ts`.
-Apps with an update prompt, such as Notesd, approve activation after pending
+Apps with an update prompt approve activation only after pending
 edits are persisted. `prepareBrowser()` waits for the current worker; it does
 not choose an application's update policy.
 
@@ -52,7 +52,8 @@ accepting dependency or security fixes.
 wallet approval screen, plus a stable app ID. Changing the display name leaves
 the app ID and task-board data namespace intact.
 
-The application follows the same feature-store structure as notesd:
+The application uses a feature-store structure (also demonstrated in
+[dapp-demo](https://github.com/enboxorg/dapp-demo)):
 
 ```text
 src/
@@ -77,7 +78,7 @@ constructs the browser connection with the configured wallet identity.
 the application owns its page lifetime. Component Fast Refresh is useful for UI
 edits, but replacing a connected runtime or its store/module definitions is
 not a supported hot-reload operation. Disconnect before changing those files,
-then reload the page. Apps with document writers, such as Notesd, drain edits
+then reload the page. Apps with document writers drain pending edits
 as part of disconnecting.
 
 The profile card reads published profile information through `useProfile`.

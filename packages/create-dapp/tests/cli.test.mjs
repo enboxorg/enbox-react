@@ -282,4 +282,6 @@ test('generated service worker strips redirected responses when precaching and s
   assert.match(sw, /if\s*\(!response\.ok\)/);
   assert.match(sw, /cache\.put\(url,\s*await stripRedirect\(response\)\)/);
   assert.match(sw, /return isIndex \? stripRedirect\(response\) : response;/);
+  assert.match(sw, /\bactivatePolyfills\(\);/);
+  assert.doesNotMatch(sw, /\bonCacheCheck\s*:/, 'starter must keep default DRL caching off for private data');
 });

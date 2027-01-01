@@ -12,9 +12,9 @@ feature structure as [dapp-demo](https://github.com/enboxorg/dapp-demo)
 feature stores, and components. Generate an app with:
 
 ```sh
-npm create @enbox/dapp@latest
+npm create @enbox/dapp@latest my-tasks
 # or
-bun create @enbox/dapp@latest
+bun create @enbox/dapp@latest my-tasks
 ```
 
 ## Application and feature stores
