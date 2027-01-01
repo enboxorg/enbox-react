@@ -266,3 +266,20 @@ fs.writeFileSync = (target, ...args) => {
     }
   }
 });
+
+test('generated service worker strips redirected responses when precaching and serving index.html', (t) => {
+  const directory = sandbox(t);
+  const destination = join(directory, 'redirect-safe-app');
+  const result = run([destination], directory);
+  assert.equal(result.status, 0, result.stderr);
+
+  const sw = fs.readFileSync(join(destination, 'src/sw.ts'), 'utf8');
+  assert.doesNotMatch(sw, /\bcache\.addAll\b/, 'cache.addAll stores redirected responses from Pretty URL hosts');
+  assert.match(sw, /if\s*\(!response\.redirected\)\s*return response;/);
+  assert.match(sw, /headers\.delete\('content-encoding'\)/);
+  assert.match(sw, /headers\.delete\('content-length'\)/);
+  assert.match(sw, /new Response\(await response\.arrayBuffer\(\)/);
+  assert.match(sw, /if\s*\(!response\.ok\)/);
+  assert.match(sw, /cache\.put\(url,\s*await stripRedirect\(response\)\)/);
+  assert.match(sw, /return isIndex \? stripRedirect\(response\) : response;/);
+});
