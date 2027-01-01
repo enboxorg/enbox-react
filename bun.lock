@@ -8,8 +8,8 @@
         "use-sync-external-store": "1.7.0",
       },
       "devDependencies": {
-        "@enbox/api": "0.6.107",
-        "@enbox/browser": "0.3.104",
+        "@enbox/api": "0.6.108",
+        "@enbox/browser": "0.3.105",
         "@playwright/test": "1.58.2",
         "@testing-library/dom": "10.4.2",
         "@testing-library/react": "16.3.3",
@@ -23,7 +23,7 @@
         "vitest": "4.1.12",
       },
       "peerDependencies": {
-        "@enbox/browser": "0.3.104",
+        "@enbox/browser": "0.3.105",
         "react": "^18.3.1 || ^19.0.0",
       },
     },
@@ -41,27 +41,27 @@
 
     "@dnsquery/dns-packet": ["@dnsquery/dns-packet@6.1.1", "", { "dependencies": { "@leichtgewicht/ip-codec": "^2.0.4", "utf8-codec": "^1.0.0" } }, "sha512-WXTuFvL3G+74SchFAtz3FgIYVOe196ycvGsMgvSH/8Goptb1qpIQtIuM4SOK9G9lhMWYpHxnXyy544ZhluFOew=="],
 
-    "@enbox/agent": ["@enbox/agent@0.8.63", "", { "dependencies": { "@enbox/common": "0.1.12", "@enbox/connect": "0.1.37", "@enbox/crypto": "0.1.16", "@enbox/dids": "0.1.19", "@enbox/dwn-clients": "0.4.49", "@enbox/dwn-sdk-js": "0.5.4", "@scure/bip39": "2.5.0", "abstract-level": "3.1.1", "interface-blockstore": "7.0.1", "interface-store": "8.0.0", "ipfs-unixfs-exporter": "16.2.7", "level": "10.0.0" } }, "sha512-N7owe4CAfnkmI028AyW3R+23UsFo/7kK3Oz1LxDIQTzgR85F22JxSjRY//O+NG6QKPK/PGT7aETeGDO2S3BQLg=="],
+    "@enbox/agent": ["@enbox/agent@0.8.64", "", { "dependencies": { "@enbox/common": "0.1.12", "@enbox/connect": "0.1.38", "@enbox/crypto": "0.1.17", "@enbox/dids": "0.1.20", "@enbox/dwn-clients": "0.4.50", "@enbox/dwn-sdk-js": "0.5.5", "@scure/bip39": "2.5.0", "abstract-level": "3.1.1", "interface-blockstore": "7.0.1", "interface-store": "8.0.0", "ipfs-unixfs-exporter": "16.2.7", "level": "10.0.0" } }, "sha512-mPISQbbSWtHRFo4Wq6aslGMwdzqF4NxyhJWMLFnq4mSDCD9mJDOSuPf0V9k21M8nleU54wZkRwS18iT0so11SA=="],
 
-    "@enbox/api": ["@enbox/api@0.6.107", "", { "dependencies": { "@enbox/agent": "0.8.63", "@enbox/auth": "0.6.111", "@enbox/common": "0.1.12", "@enbox/dids": "0.1.19", "@enbox/dwn-clients": "0.4.49", "@enbox/dwn-sdk-js": "0.5.4" } }, "sha512-PYL5SAF2GKw7Ulv3vd/WtJQm08bmmBmXkRPflClctMAbVjSzZKTOOvxvD9ng9q0kpgnKg0Gd0RBOhIMpLNmnsA=="],
+    "@enbox/api": ["@enbox/api@0.6.108", "", { "dependencies": { "@enbox/agent": "0.8.64", "@enbox/auth": "0.6.112", "@enbox/common": "0.1.12", "@enbox/dids": "0.1.20", "@enbox/dwn-clients": "0.4.50", "@enbox/dwn-sdk-js": "0.5.5" } }, "sha512-tmpAUWOiF6O0vVPiPytcTjb0oWEa3OS5nhHNqKiRxbO4L465FVgW60tqFmqBH/7EMG5DocT+SjVUnGagF6JRvA=="],
 
-    "@enbox/auth": ["@enbox/auth@0.6.111", "", { "dependencies": { "@enbox/agent": "0.8.63", "@enbox/common": "0.1.12", "@enbox/connect": "0.1.37", "@enbox/dids": "0.1.19", "@enbox/dwn-clients": "0.4.49", "@enbox/dwn-sdk-js": "0.5.4", "level": "10.0.0" } }, "sha512-w6nTmhReoaNAIiC2JxibHhEwL6hB/mNg4MEn+UzgpKVVsz17MXFAPAnUug3jlVGBsOBnG+4JbJAqr7OKD1mAbQ=="],
+    "@enbox/auth": ["@enbox/auth@0.6.112", "", { "dependencies": { "@enbox/agent": "0.8.64", "@enbox/common": "0.1.12", "@enbox/connect": "0.1.38", "@enbox/dids": "0.1.20", "@enbox/dwn-clients": "0.4.50", "@enbox/dwn-sdk-js": "0.5.5", "level": "10.0.0" } }, "sha512-vRHUxsXqBgPg/7G4eZK1duvAPH1Wp9c2mEb/TuUnwOtlCz6p6D5/zaSuGCR4BHf7OmhOzdhAfOhNQvCZJH2Mvg=="],
 
-    "@enbox/browser": ["@enbox/browser@0.3.104", "", { "dependencies": { "@enbox/agent": "0.8.63", "@enbox/api": "0.6.107", "@enbox/auth": "0.6.111", "@enbox/common": "0.1.12", "@enbox/connect": "0.1.37", "@enbox/crypto": "0.1.16", "@enbox/dids": "0.1.19", "@enbox/dwn-sdk-js": "0.5.4", "@enbox/modules": "0.2.135" } }, "sha512-6UDYDgIxN2lBfk0yGcAmBrCJUl3Ph+wK9jg5VIRAoQL1igquU6EILdFeBhbJOaGlNrONGHT8a8sMY3zB3EsTlw=="],
+    "@enbox/browser": ["@enbox/browser@0.3.105", "", { "dependencies": { "@enbox/agent": "0.8.64", "@enbox/api": "0.6.108", "@enbox/auth": "0.6.112", "@enbox/common": "0.1.12", "@enbox/connect": "0.1.38", "@enbox/crypto": "0.1.17", "@enbox/dids": "0.1.20", "@enbox/dwn-sdk-js": "0.5.5", "@enbox/modules": "0.2.136" } }, "sha512-TafgGg1NuJv0ajzHe/kpNk309pHx0TEXDqnmrWUg0agWB/fTArObjYuRtWAIg/sb5mxdW9dEOtbvOxq3ho0RNA=="],
 
     "@enbox/common": ["@enbox/common@0.1.12", "", { "dependencies": { "multiformats": "14.0.8" }, "peerDependencies": { "abstract-level": "3.1.1", "level": "10.0.0" }, "optionalPeers": ["abstract-level", "level"] }, "sha512-Q981H+xU3OJylfmEJgqte4IvEDHvOTmpJMGeo64CKc7mZEUYiTwc5zG1oxiWLrrYiWnfo4ZE0jlK16EnbGvOvQ=="],
 
-    "@enbox/connect": ["@enbox/connect@0.1.37", "", { "dependencies": { "@enbox/common": "0.1.12", "@enbox/crypto": "0.1.16", "@enbox/dids": "0.1.19", "@enbox/dwn-sdk-js": "0.5.4" } }, "sha512-dhCVnzdj+L+fuajxk5xQcyBIFq/3QGQX8ZJOwgr8upPpcVLmeZYUnuJgo2UOgupgt4P6hTd3Cl0wdGjL8X+9eg=="],
+    "@enbox/connect": ["@enbox/connect@0.1.38", "", { "dependencies": { "@enbox/common": "0.1.12", "@enbox/crypto": "0.1.17", "@enbox/dids": "0.1.20", "@enbox/dwn-sdk-js": "0.5.5" } }, "sha512-yXzmZFebSYvP6LVQNnmLDSmMKzKOBT2URkfuHV+sokKV79xhArhwGY3ft6Dl4tsWiyR7xMhYewa5gyIKoVz1Zg=="],
 
-    "@enbox/crypto": ["@enbox/crypto@0.1.16", "", { "dependencies": { "@enbox/common": "0.1.12", "@noble/ciphers": "2.5.0", "@noble/curves": "2.5.1", "@noble/hashes": "2.5.1", "cborg": "7.0.1" } }, "sha512-JxelA2yG3Xu692+5avFnrzjs8Dg3Ix5lXp2gXkwT/RoMnq30dudH4VP+O2YN91Tb5H8fMWaT8SEE9PzKb5ju9w=="],
+    "@enbox/crypto": ["@enbox/crypto@0.1.17", "", { "dependencies": { "@enbox/common": "0.1.12", "@noble/ciphers": "2.5.0", "@noble/curves": "2.5.1", "@noble/hashes": "2.5.1", "cborg": "7.0.1" } }, "sha512-zVWGL0kVQOAacc9VlbucWygq4plwd0wsIwyubkmZIxrzRZIHvrshMJwE8+shORGu4/8O+hUNrKLMqTn9qEZRpg=="],
 
-    "@enbox/dids": ["@enbox/dids@0.1.19", "", { "dependencies": { "@dnsquery/dns-packet": "6.1.1", "@enbox/common": "0.1.12", "@enbox/crypto": "0.1.16" }, "peerDependencies": { "abstract-level": "3.1.1", "level": "10.0.0" }, "optionalPeers": ["abstract-level", "level"] }, "sha512-XMnBjrNZY+A6HlH8aM8yL7E/3m6evTmsTG1bCkQzl2PmPehNZWnR1UPl4R2xTqZfnmL94EG6pcPm0KlxK9HztQ=="],
+    "@enbox/dids": ["@enbox/dids@0.1.20", "", { "dependencies": { "@dnsquery/dns-packet": "6.1.1", "@enbox/common": "0.1.12", "@enbox/crypto": "0.1.17" }, "peerDependencies": { "abstract-level": "3.1.1", "level": "10.0.0" }, "optionalPeers": ["abstract-level", "level"] }, "sha512-mQNhTGTlbvlzsQgmCyYWBSYoF8/Azay3Lsp/p/TUbuFHDI/AVyU+XEmyg7rdDsmPc80oyF0HIMEckPyAp0YyRQ=="],
 
-    "@enbox/dwn-clients": ["@enbox/dwn-clients@0.4.49", "", { "dependencies": { "@enbox/common": "0.1.12", "@enbox/dwn-sdk-js": "0.5.4" } }, "sha512-4Y2RCdX5yOxJoqoVjTojTtlwXC29bPC3i80YdLGdpQlxf7ls9AriXuvrqH/VbDJ3rv4/E2xt6OCfHJX+YRZRrA=="],
+    "@enbox/dwn-clients": ["@enbox/dwn-clients@0.4.50", "", { "dependencies": { "@enbox/common": "0.1.12", "@enbox/dwn-sdk-js": "0.5.5", "@noble/hashes": "2.5.1" } }, "sha512-aWYTi39z19Hpbn5Ot3fxLsblZI0m2lSn/Ejy6BU9/0yxjVrwSavSwCmY+025u64G6jrQkKI/GvY6e9wYSbpTeQ=="],
 
-    "@enbox/dwn-sdk-js": ["@enbox/dwn-sdk-js@0.5.4", "", { "dependencies": { "@enbox/common": "0.1.12", "@enbox/crypto": "0.1.16", "@enbox/dids": "0.1.19", "@ipld/dag-cbor": "11.0.0", "ipfs-unixfs-importer": "17.1.1", "multiformats": "14.0.8" }, "peerDependencies": { "abstract-level": "3.1.1", "interface-blockstore": "7.0.1", "interface-store": "8.0.0", "ipfs-unixfs-exporter": "16.2.7", "level": "10.0.0" }, "optionalPeers": ["abstract-level", "interface-blockstore", "interface-store", "ipfs-unixfs-exporter", "level"] }, "sha512-T82rscSFOx2Eu1BiVLLWtdXLeBeMWtloKkqTupDEc408lWNMltqK7xLSGItwcaFdbZTkxVh4T7B0URofs/pSPA=="],
+    "@enbox/dwn-sdk-js": ["@enbox/dwn-sdk-js@0.5.5", "", { "dependencies": { "@enbox/common": "0.1.12", "@enbox/crypto": "0.1.17", "@enbox/dids": "0.1.20", "@ipld/dag-cbor": "11.0.0", "ipfs-unixfs-importer": "17.1.1", "multiformats": "14.0.8" }, "peerDependencies": { "abstract-level": "3.1.1", "interface-blockstore": "7.0.1", "interface-store": "8.0.0", "ipfs-unixfs-exporter": "16.2.7", "level": "10.0.0" }, "optionalPeers": ["abstract-level", "interface-blockstore", "interface-store", "ipfs-unixfs-exporter", "level"] }, "sha512-zSk38jxK0mlvwU5gTDR5fnompMQYRueuiaqnMFPhZz85sz3Mon20buLGQVCm2s1p9lhGMEnAWJhp7GF/QSVa+A=="],
 
-    "@enbox/modules": ["@enbox/modules@0.2.135", "", { "dependencies": { "@enbox/api": "0.6.107", "@enbox/dwn-sdk-js": "0.5.4" } }, "sha512-ixCGs98hEQWpsLpHaNFF7JPZb8Bzjs8LgKORdlE3x/5rqDMB7sjt8LkMDsYmwUhBT3r3kttCYTXqysY/XRjjyw=="],
+    "@enbox/modules": ["@enbox/modules@0.2.136", "", { "dependencies": { "@enbox/api": "0.6.108", "@enbox/dwn-sdk-js": "0.5.5" } }, "sha512-BidTk9yO2vkZvTju8bR6kjSZxhfJ0NKBJQoc+UeB0WeRD9Bby8Ec+d7RfaxyuDy+cBazmP8F9yanPijafM4rqA=="],
 
     "@exodus/bytes": ["@exodus/bytes@1.16.0", "", { "peerDependencies": { "@noble/hashes": "^1.8.0 || ^2.0.0" }, "optionalPeers": ["@noble/hashes"] }, "sha512-IcpW84uEn3N7ETtNZMlxKhfl6Pec8rUNGOTBtWbK1FKhJxIFAptZyVrvVRVBimAJxJCgc3PxepxkdWWG4DVzfA=="],
 
