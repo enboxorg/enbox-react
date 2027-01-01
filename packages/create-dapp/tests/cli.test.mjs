@@ -276,6 +276,8 @@ test('generated service worker strips redirected responses when precaching and s
   const sw = fs.readFileSync(join(destination, 'src/sw.ts'), 'utf8');
   assert.doesNotMatch(sw, /\bcache\.addAll\b/, 'cache.addAll stores redirected responses from Pretty URL hosts');
   assert.match(sw, /if\s*\(!response\.redirected\)\s*return response;/);
+  assert.match(sw, /headers\.delete\('content-encoding'\)/);
+  assert.match(sw, /headers\.delete\('content-length'\)/);
   assert.match(sw, /new Response\(await response\.arrayBuffer\(\)/);
   assert.match(sw, /if\s*\(!response\.ok\)/);
   assert.match(sw, /cache\.put\(url,\s*await stripRedirect\(response\)\)/);
