@@ -1,5 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
@@ -93,5 +95,62 @@ test('production worker updates its offline shell without deleting other caches'
   } finally {
     writeFileSync(indexPath, originalIndex);
     await context.setOffline(false);
+  }
+});
+
+test('production worker survives online and offline reloads when /index.html redirects 308 to /', async ({ page, context }) => {
+  test.setTimeout(60_000);
+  const errors: string[] = [];
+  const distDir = join(process.env.ENBOX_STARTER_DIR!, 'dist');
+  page.on('pageerror', (error) => errors.push(error.message));
+
+  const server = createServer((req, res) => {
+    const pathname = new URL(req.url ?? '/', 'http://127.0.0.1').pathname;
+    if (pathname === '/index.html') {
+      res.writeHead(308, { Location: '/' });
+      res.end();
+      return;
+    }
+    const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+    const mime = rel.endsWith('.html') ? 'text/html; charset=utf-8'
+      : rel.endsWith('.js') ? 'application/javascript; charset=utf-8'
+      : rel.endsWith('.css') ? 'text/css; charset=utf-8'
+      : 'application/octet-stream';
+    try {
+      const body = readFileSync(join(distDir, rel));
+      res.writeHead(200, { 'Content-Type': mime });
+      res.end(body);
+    } catch {
+      res.writeHead(404);
+      res.end('Not found');
+    }
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address() as AddressInfo;
+  const origin = `http://127.0.0.1:${port}`;
+
+  try {
+    await page.goto(`${origin}/`);
+    await expect(page.getByRole('heading', { name: appName, exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('button', { name: 'Connect wallet' })).toBeEnabled({ timeout: 20_000 });
+    expect(await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+      return navigator.serviceWorker.controller?.scriptURL;
+    })).toBe(`${origin}/sw.js`);
+
+    // Online reload must not fail with net::ERR_FAILED from a redirected cached index.html.
+    await page.reload();
+    await expect(page.getByRole('heading', { name: appName, exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('button', { name: 'Connect wallet' })).toBeEnabled({ timeout: 20_000 });
+
+    // Offline reload must also serve the stripped non-redirected cached index.html cleanly.
+    await context.setOffline(true);
+    await page.reload();
+    await expect(page.getByRole('heading', { name: appName, exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('button', { name: 'Connect wallet' })).toBeEnabled({ timeout: 20_000 });
+    expect(errors).toEqual([]);
+  } finally {
+    await context.setOffline(false);
+    await new Promise<void>((resolve) => server.close(() => resolve()));
   }
 });
