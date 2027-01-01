@@ -4,6 +4,8 @@ Client-side React bindings for Enbox application stores, wallet connections, and
 Feature observations and commands live in the SDK and work with React and
 headless application code. React reads the same cached state through `useStore`.
 
+Docs: [enbox.id](https://enbox.id) · [React package guide](https://enbox.id/docs/packages/react) · [Quickstart](https://enbox.id/docs/quickstart)
+
 The canonical starter lives in `packages/create-dapp/template`. It uses the same
 feature structure as notesd: application setup, module definitions, feature
 stores, and components. Generate an app with:
