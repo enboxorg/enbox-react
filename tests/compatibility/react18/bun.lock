@@ -5,7 +5,7 @@
     "": {
       "name": "enbox-react-react18-tests",
       "dependencies": {
-        "@enbox/browser": "0.3.102",
+        "@enbox/browser": "0.3.103",
         "@enbox/react": "file:../../../.artifacts/enbox-react.tgz",
         "react": "18.3.1",
         "react-dom": "18.3.1",
@@ -41,7 +41,7 @@
 
     "@enbox/auth": ["@enbox/auth@0.6.110", "", { "dependencies": { "@enbox/agent": "0.8.62", "@enbox/common": "0.1.11", "@enbox/connect": "0.1.36", "@enbox/dids": "0.1.18", "@enbox/dwn-clients": "0.4.48", "@enbox/dwn-sdk-js": "0.5.3", "level": "10.0.0" } }, "sha512-KAa6KlTXHDPNlORqUlTKfYQtMAu/9Hjel5QxI9x/WnSHEV6gS9JI07TWwdjs5rbgeW4upsuGVAorg6u64s+kdQ=="],
 
-    "@enbox/browser": ["@enbox/browser@0.3.102", "", { "dependencies": { "@enbox/agent": "0.8.62", "@enbox/api": "0.6.106", "@enbox/auth": "0.6.110", "@enbox/common": "0.1.11", "@enbox/connect": "0.1.36", "@enbox/crypto": "0.1.15", "@enbox/dids": "0.1.18", "@enbox/dwn-sdk-js": "0.5.3", "@enbox/modules": "0.2.134" } }, "sha512-MY+1Oe7hE3P6QeLXcdczGzTt477mTTd9o6eF17IaH9HokNv9gYbkxKLog49Q5MkeGMGIu1porGYjuijwKMl2Cg=="],
+    "@enbox/browser": ["@enbox/browser@0.3.103", "", { "dependencies": { "@enbox/agent": "0.8.62", "@enbox/api": "0.6.106", "@enbox/auth": "0.6.110", "@enbox/common": "0.1.11", "@enbox/connect": "0.1.36", "@enbox/crypto": "0.1.15", "@enbox/dids": "0.1.18", "@enbox/dwn-sdk-js": "0.5.3", "@enbox/modules": "0.2.134" } }, "sha512-z2Z8ttWzPiD8b8kmGyk6HQebXXNZbCKjkaVg9i9/BO5GLeOsEhGUCV4oqAfNz2xDc+tGqNKQlWgryrpfFRuSCQ=="],
 
     "@enbox/common": ["@enbox/common@0.1.11", "", { "dependencies": { "multiformats": "14.0.8" }, "peerDependencies": { "abstract-level": "3.1.1", "level": "10.0.0" }, "optionalPeers": ["abstract-level", "level"] }, "sha512-gx2S5TBOOx+xxQXj1X+H0AzjGcxfOgS3g/pEQyhmBh7Mer9zg21zVyPnLtTt8XFQmZTGVSdFwPyxLLBT/2idfQ=="],
 
@@ -57,7 +57,7 @@
 
     "@enbox/modules": ["@enbox/modules@0.2.134", "", { "dependencies": { "@enbox/api": "0.6.106", "@enbox/dwn-sdk-js": "0.5.3" } }, "sha512-ZL7xiAZfyhvSS+/WogdSdQEYKS+6tzTzXJ8jXpTI/nO++OfYCDHSo3ASCpx483RjUQd9mQXYHYjPw8aUAl8Qow=="],
 
-    "@enbox/react": ["@enbox/react@../../../.artifacts/enbox-react.tgz", { "dependencies": { "use-sync-external-store": "1.7.0" }, "peerDependencies": { "@enbox/browser": "0.3.102", "react": "^18.3.1 || ^19.0.0" } }, "sha512-Et/tQqqe45JEUMEct6oWLo8c56QR4bCb2tu8wxAovtQkzvLZk8xsP6EafYTOjL4ukp9m8J67vBk6XYHcUzbKYg=="],
+    "@enbox/react": ["@enbox/react@../../../.artifacts/enbox-react.tgz", { "dependencies": { "use-sync-external-store": "1.7.0" }, "peerDependencies": { "@enbox/browser": "0.3.103", "react": "^18.3.1 || ^19.0.0" } }, "sha512-RvmsYYAqr5a8MA4NhZ/JPQ3A3Nqw+JgZ5V6WQ+MzwuSFmfkXPNuXgJDR03SLbiDXOWaQgn1LcjV+B8ttL+6ifw=="],
 
     "@exodus/bytes": ["@exodus/bytes@1.16.0", "", { "peerDependencies": { "@noble/hashes": "^1.8.0 || ^2.0.0" }, "optionalPeers": ["@noble/hashes"] }, "sha512-IcpW84uEn3N7ETtNZMlxKhfl6Pec8rUNGOTBtWbK1FKhJxIFAptZyVrvVRVBimAJxJCgc3PxepxkdWWG4DVzfA=="],
 

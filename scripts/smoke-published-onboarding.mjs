@@ -312,6 +312,8 @@ export async function verifyNonLoopbackDefaults(appDir) {
             `Origin ${origin} must default to dev-wallet.enbox.id.`);
           assert.ok(host.shadowRoot.querySelector('.more-tile'),
             `Origin ${origin} must keep the "More" custom-wallet option available.`);
+          assert.match(host.shadowRoot.querySelector('.wallet-description')?.textContent ?? '', /free dev DWN/i,
+            `Origin ${origin} must display the dev-DWN warning description.`);
         } finally {
           dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape' }));
           await pending;

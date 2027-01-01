@@ -10,8 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@enbox/browser": "0.3.102",
-    "@enbox/react": "0.0.17",
+    "@enbox/browser": "0.3.103",
+    "@enbox/react": "0.0.18",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
