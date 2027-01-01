@@ -93,6 +93,7 @@ URL leases. They accept explicit sources and work without a provider. Native
 profile reads and Blob URL pooling already come from the SDK. These capabilities
 are distinct from module collection ownership.
 
-The create template and notesd follow this same feature/observation/command model.
+The starter template and [dapp-demo](https://github.com/enboxorg/dapp-demo) follow
+this same feature/observation/command model.
 Product navigation, drafts, document orchestration, notices, and display fallbacks
 remain application code.
