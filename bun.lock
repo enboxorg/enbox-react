@@ -9,7 +9,7 @@
       },
       "devDependencies": {
         "@enbox/api": "0.6.106",
-        "@enbox/browser": "0.3.102",
+        "@enbox/browser": "0.3.103",
         "@playwright/test": "1.58.2",
         "@testing-library/dom": "10.4.2",
         "@testing-library/react": "16.3.3",
@@ -23,7 +23,7 @@
         "vitest": "4.1.12",
       },
       "peerDependencies": {
-        "@enbox/browser": "0.3.102",
+        "@enbox/browser": "0.3.103",
         "react": "^18.3.1 || ^19.0.0",
       },
     },
@@ -47,7 +47,7 @@
 
     "@enbox/auth": ["@enbox/auth@0.6.110", "", { "dependencies": { "@enbox/agent": "0.8.62", "@enbox/common": "0.1.11", "@enbox/connect": "0.1.36", "@enbox/dids": "0.1.18", "@enbox/dwn-clients": "0.4.48", "@enbox/dwn-sdk-js": "0.5.3", "level": "10.0.0" } }, "sha512-KAa6KlTXHDPNlORqUlTKfYQtMAu/9Hjel5QxI9x/WnSHEV6gS9JI07TWwdjs5rbgeW4upsuGVAorg6u64s+kdQ=="],
 
-    "@enbox/browser": ["@enbox/browser@0.3.102", "", { "dependencies": { "@enbox/agent": "0.8.62", "@enbox/api": "0.6.106", "@enbox/auth": "0.6.110", "@enbox/common": "0.1.11", "@enbox/connect": "0.1.36", "@enbox/crypto": "0.1.15", "@enbox/dids": "0.1.18", "@enbox/dwn-sdk-js": "0.5.3", "@enbox/modules": "0.2.134" } }, "sha512-MY+1Oe7hE3P6QeLXcdczGzTt477mTTd9o6eF17IaH9HokNv9gYbkxKLog49Q5MkeGMGIu1porGYjuijwKMl2Cg=="],
+    "@enbox/browser": ["@enbox/browser@0.3.103", "", { "dependencies": { "@enbox/agent": "0.8.62", "@enbox/api": "0.6.106", "@enbox/auth": "0.6.110", "@enbox/common": "0.1.11", "@enbox/connect": "0.1.36", "@enbox/crypto": "0.1.15", "@enbox/dids": "0.1.18", "@enbox/dwn-sdk-js": "0.5.3", "@enbox/modules": "0.2.134" } }, "sha512-z2Z8ttWzPiD8b8kmGyk6HQebXXNZbCKjkaVg9i9/BO5GLeOsEhGUCV4oqAfNz2xDc+tGqNKQlWgryrpfFRuSCQ=="],
 
     "@enbox/common": ["@enbox/common@0.1.11", "", { "dependencies": { "multiformats": "14.0.8" }, "peerDependencies": { "abstract-level": "3.1.1", "level": "10.0.0" }, "optionalPeers": ["abstract-level", "level"] }, "sha512-gx2S5TBOOx+xxQXj1X+H0AzjGcxfOgS3g/pEQyhmBh7Mer9zg21zVyPnLtTt8XFQmZTGVSdFwPyxLLBT/2idfQ=="],
 
